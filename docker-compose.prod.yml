@@ -8,7 +8,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    image: nexalab-backend:admin-oidc-20261203
+    image: nexalab-backend:admin-sso-only-20261203
     container_name: nexalab-backend
     restart: unless-stopped
     environment:
@@ -26,12 +26,9 @@ services:
       DB_LOGGING: 'false'
       JWT_SECRET: ${JWT_SECRET}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN}
-      ADMIN_EMAIL: ${ADMIN_EMAIL}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
-      ADMIN_NAME: ${ADMIN_NAME}
       UPLOAD_DIR: uploads
       MAX_FILE_SIZE_MB: ${MAX_FILE_SIZE_MB}
-      ADMIN_OIDC_MODE: ${NEXALAB_ADMIN_OIDC_MODE:-staged}
+      ADMIN_OIDC_MODE: required
       ADMIN_OIDC_ORIGIN: https://nexalab.maesserver.com
       ADMIN_OIDC_ISSUER: https://auth.maesserver.com/application/o/nexalab-admin/
       ADMIN_OIDC_CLIENT_ID: nexalab-admin
@@ -48,7 +45,7 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    image: nexalab-frontend:admin-oidc-20261203
+    image: nexalab-frontend:admin-sso-only-20261203
     container_name: nexalab-frontend
     restart: unless-stopped
     ports:

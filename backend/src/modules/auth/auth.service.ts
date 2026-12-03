@@ -20,7 +20,7 @@ const configuredUsers: Record<string,string> = adminIdentity.enabled
   ? JSON.parse(process.env.ADMIN_OIDC_USER_LINKS ?? '{}') : {};
 if(adminIdentity.enabled && !Object.keys(configuredUsers).length) throw new Error('Faltan vínculos de usuarios para NEXALAB OIDC');
 const link = (subject: string) => Object.hasOwn(configuredUsers,subject) ? configuredUsers[subject] : undefined;
-const isLinked = (userId:string) => Object.values(configuredUsers).includes(userId);
+const isAdminRole = (role: string) => [ROLE_ADMIN, ROLE_STAFF].includes(role);
 
 @Injectable()
 export class AuthService {
@@ -49,7 +49,7 @@ export class AuthService {
       throw new UnauthorizedException('La cuenta no está activa');
     }
 
-    if (adminIdentity.required && isLinked(user.id)) {
+    if (isAdminRole(user.role.name)) {
       throw new UnauthorizedException('Usa NexaLabs Identity para acceder a esta cuenta.');
     }
 
@@ -81,7 +81,7 @@ export class AuthService {
     if (!id) return null;
     try {
       const user = await this.validateUserById(id);
-      return [ROLE_ADMIN,ROLE_STAFF].includes(user.role.name) ? user : null;
+      return isAdminRole(user.role.name) ? user : null;
     } catch {
       return null;
     }
@@ -111,9 +111,10 @@ export class AuthService {
       if (user?.id===payload.sub) return user;
       throw new UnauthorizedException('Sesión de Identity inválida.');
     }
-    if (adminIdentity.required && isLinked(payload.sub))
+    const user = await this.validateUserById(payload.sub);
+    if (isAdminRole(user.role.name))
       throw new UnauthorizedException('Usa NexaLabs Identity para acceder a esta cuenta.');
-    return this.validateUserById(payload.sub);
+    return user;
   }
 
   private buildAuthResponse(user: User) {
