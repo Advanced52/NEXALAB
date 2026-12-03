@@ -8,6 +8,11 @@
     <h1>Panel administrativo</h1>
     <p>Acceso privado para gestionar divisiones, catálogo y pedidos.</p>
 
+    @if (auth.oidc()) {
+      <button type="button" class="nx-btn nx-btn-primary" (click)="auth.startIdentity()">Entrar con NexaLabs Identity</button>
+      <a href="/admin/login?local=1">Acceso de cuenta local</a>
+    }
+    @if (localAllowed()) {
     <form (ngSubmit)="submit()" #form="ngForm">
       <div class="nx-field">
         <label class="nx-label" for="email">Email</label>
@@ -40,5 +45,6 @@
         {{ loading() ? 'Ingresando…' : 'Iniciar sesión' }}
       </button>
     </form>
+    }
   </div>
 </section>

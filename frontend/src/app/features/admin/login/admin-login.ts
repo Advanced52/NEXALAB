@@ -11,15 +11,28 @@ import { ToastService } from '../../../core/services/toast.service';
   styleUrl: './admin-login.scss',
 })
 export class AdminLogin {
-  private readonly auth = inject(AuthService);
+  protected readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
 
   email = 'admin@nexalab.local';
   password = '';
   loading = signal(false);
+  localAllowed = signal(false);
+
+  async ngOnInit() {
+    try {
+      const state = await this.auth.readAdminSession();
+      if (state.user) { await this.router.navigate(['/admin']); return; }
+      if (state.enabled && !new URLSearchParams(location.search).has('local')) this.auth.startIdentity();
+      else this.localAllowed.set(true);
+    } catch {
+      this.toast.error('No se pudo consultar el acceso administrativo');
+    }
+  }
 
   submit() {
+    if (!this.localAllowed()) return;
     this.loading.set(true);
     this.auth.login(this.email, this.password).subscribe({
       next: () => {

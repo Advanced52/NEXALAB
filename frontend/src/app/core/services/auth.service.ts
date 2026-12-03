@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { tap } from 'rxjs';
+import { firstValueFrom,tap } from 'rxjs';
 import { AuthResponse, AuthUser } from '../models/api.models';
 import { ApiService } from './api.service';
 
@@ -14,10 +14,12 @@ export class AuthService {
 
   private readonly userSignal = signal<AuthUser | null>(this.readUser());
   private readonly tokenSignal = signal<string | null>(localStorage.getItem(TOKEN_KEY));
+  readonly oidc = signal(false);
+  readonly oidcSession = signal(false);
 
   readonly user = this.userSignal.asReadonly();
   readonly token = this.tokenSignal.asReadonly();
-  readonly isAuthenticated = computed(() => !!this.tokenSignal());
+  readonly isAuthenticated = computed(() => !!this.tokenSignal() || this.oidcSession());
   readonly isAdmin = computed(() => this.userSignal()?.role?.name === 'admin');
 
   login(email: string, password: string) {
@@ -26,7 +28,17 @@ export class AuthService {
     );
   }
 
-  logout() {
+  async logout() {
+    if(this.oidcSession()) {
+      const result=await firstValueFrom(this.api.post<{redirect:string}>('/auth/admin/logout',{}));
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(USER_KEY);
+      this.tokenSignal.set(null);
+      this.userSignal.set(null);
+      this.oidcSession.set(false);
+      location.assign(result.redirect);
+      return;
+    }
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
     this.tokenSignal.set(null);
@@ -53,5 +65,27 @@ export class AuthService {
     } catch {
       return null;
     }
+  }
+  async readAdminSession() {
+    const state=await firstValueFrom(this.api.get<{enabled:boolean;user:AuthUser|null}>('/auth/admin/session'));
+    this.oidc.set(state.enabled);
+    this.oidcSession.set(!!state.user);
+    if(state.user) this.userSignal.set(state.user);
+    else if(!this.tokenSignal()) this.userSignal.set(null);
+    else if(state.enabled && ['admin','staff'].includes(this.userSignal()?.role?.name ?? '')) {
+      try { await firstValueFrom(this.api.get<AuthUser>('/auth/me')); }
+      catch(error) {
+        if((error as {status?:number}).status!==401) throw error;
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(USER_KEY);
+        this.tokenSignal.set(null);
+        this.userSignal.set(null);
+      }
+    }
+    return state;
+  }
+
+  startIdentity() {
+    location.assign(this.api.baseUrl+'/auth/admin/start');
   }
 }

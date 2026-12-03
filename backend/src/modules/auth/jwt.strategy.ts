@@ -5,6 +5,7 @@ import { ExtractJwt, Strategy } from 'passport-jwt';
 import { User } from '../../database/entities/user.entity';
 import { AuthService } from './auth.service';
 import { JwtPayload } from './interfaces/jwt-payload.interface';
+import type { Request } from 'express';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -13,7 +14,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     private readonly authService: AuthService,
   ) {
     super({
-      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+      jwtFromRequest: (request:Request) => ExtractJwt.fromAuthHeaderAsBearerToken()(request) ?? authService.extractAdminCredential(request),
+      passReqToCallback: true,
       ignoreExpiration: false,
       secretOrKey: configService.get<string>(
         'app.jwtSecret',
@@ -22,7 +24,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  async validate(payload: JwtPayload): Promise<User> {
-    return this.authService.validateUserById(payload.sub);
+  async validate(request:Request,payload: JwtPayload): Promise<User> {
+    return this.authService.validateCredential(payload,request);
   }
 }
