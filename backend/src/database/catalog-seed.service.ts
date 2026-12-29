@@ -48,19 +48,29 @@ export class CatalogSeedService {
 
   private async seedSettings() {
     const existing = await this.settingsRepository.findOne({
-          where: { key: 'home.hero' },
+      where: { key: 'home.hero' },
     });
     if (existing) {
       const value = existing.value as Record<string, unknown>;
-      if (typeof value.subheadline === 'string' && /moda|ropa|prenda|vestimenta/i.test(value.subheadline)) {
+      const headline = 'Tus ideas toman forma con tecnología.';
+      const subheadline =
+        'Desarrollo de software y páginas web, soporte técnico, electrónica, robótica e impresión 3D. Soluciones para tus proyectos y tu negocio.';
+      const ctaLabel = 'Explorar soluciones';
+      if (
+        value.headline !== headline ||
+        value.subheadline !== subheadline ||
+        value.ctaLabel !== ctaLabel ||
+        value.ctaHref !== '#explora'
+      ) {
         await this.settingsRepository.save({
           ...existing,
           value: {
             ...value,
             brand: 'NexaLab',
-            headline: 'Tecnología que impulsa tu negocio.',
-            subheadline: 'Desarrollamos aplicaciones y páginas web, brindamos soporte técnico y monitoreamos servidores.',
-            ctaLabel: 'Conoce los servicios',
+            headline,
+            subheadline,
+            ctaLabel,
+            ctaHref: '#explora',
           },
         });
       }
@@ -74,11 +84,11 @@ export class CatalogSeedService {
         description: 'Contenido del hero de la página principal',
         value: {
           brand: 'NexaLab',
-          headline: 'Tecnología que impulsa tu negocio.',
+          headline: 'Tus ideas toman forma con tecnología.',
           subheadline:
-            'Desarrollamos aplicaciones y páginas web, brindamos soporte técnico y monitoreamos servidores.',
-          ctaLabel: 'Conoce los servicios',
-          ctaHref: '#divisiones',
+            'Desarrollo de software y páginas web, soporte técnico, electrónica, robótica e impresión 3D. Soluciones para tus proyectos y tu negocio.',
+          ctaLabel: 'Explorar soluciones',
+          ctaHref: '#explora',
         },
       }),
     );
@@ -93,70 +103,136 @@ export class CatalogSeedService {
     const existingCount = await this.divisionsRepository.count();
     if (existingCount > 0) {
       this.logger.log('Catálogo ya existe, seed omitido');
+      await this.refreshNexaDivisions();
       return;
     }
 
     const tech = await this.createDivision({
-      name: 'Desarrollo de software', slug: 'desarrollo-software',
-      shortDescription: 'Aplicaciones y páginas web a medida',
-      description: 'Diseño y desarrollo de aplicaciones y sitios web adaptados a las necesidades de cada negocio.',
-      primaryColor: '#2980B9', sortOrder: 1, seoTitle: 'NexaLab | Desarrollo de software',
-      seoDescription: 'Aplicaciones y páginas web desarrolladas por NexaLab.',
-      bannerUrl: `${PLACEHOLDER}+Software`, logoUrl: PLACEHOLDER,
+      name: 'NEXA Tech', slug: 'nexa-tech',
+      shortDescription: 'Soporte técnico y electrónica',
+      description: 'Soporte técnico y mantenimiento de equipos, con proyectos de electrónica.',
+      primaryColor: '#2980B9', sortOrder: 1, seoTitle: 'NexaLab | NEXA Tech',
+      seoDescription: 'Soporte técnico, mantenimiento y electrónica de NexaLab.',
+      bannerUrl: `${PLACEHOLDER}+Tech`, logoUrl: PLACEHOLDER,
     });
-    const support = await this.createDivision({
-      name: 'Soporte técnico', slug: 'soporte-tecnico',
-      shortDescription: 'Mantenimiento de equipos y asistencia técnica',
-      description: 'Soporte técnico y mantenimiento de computadoras y equipos.',
-      primaryColor: '#2980B9', sortOrder: 2, seoTitle: 'NexaLab | Soporte técnico',
-      seoDescription: 'Soporte técnico y mantenimiento de equipos NexaLab.',
-      bannerUrl: `${PLACEHOLDER}+Soporte`, logoUrl: PLACEHOLDER,
+    const robotics = await this.createDivision({
+      name: 'NEXA Robotics', slug: 'nexa-robotics',
+      shortDescription: 'Robótica, electrónica e impresión 3D',
+      description: 'Proyectos de robótica y electrónica, además de servicios de impresión 3D.',
+      primaryColor: '#2980B9', sortOrder: 2, seoTitle: 'NexaLab | NEXA Robotics',
+      seoDescription: 'Robótica, electrónica e impresión 3D de NexaLab.',
+      bannerUrl: `${PLACEHOLDER}+Robotics`, logoUrl: PLACEHOLDER,
     });
-    const servers = await this.createDivision({
-      name: 'Servidores y monitoreo', slug: 'servidores-monitoreo',
-      shortDescription: 'Integración y monitoreo de servidores y servicios',
-      description: 'Integración, administración y monitoreo de servidores y servicios digitales.',
-      primaryColor: '#2980B9', sortOrder: 3, seoTitle: 'NexaLab | Servidores y monitoreo',
-      seoDescription: 'Integración y monitoreo de servidores y servicios NexaLab.',
-      bannerUrl: `${PLACEHOLDER}+Servidores`, logoUrl: PLACEHOLDER,
-    });
-    const products = await this.createDivision({
-      name: 'Productos digitales', slug: 'productos-digitales',
-      shortDescription: 'Herramientas digitales para negocios',
-      description: 'Productos digitales de NexaLab para la gestión de negocios y el monitoreo de servicios.',
-      primaryColor: '#2980B9', sortOrder: 4, seoTitle: 'NexaLab | Productos digitales',
-      seoDescription: 'KASERO y Nexa Guard, productos digitales de NexaLab.',
-      bannerUrl: `${PLACEHOLDER}+Productos`, logoUrl: PLACEHOLDER,
+    const soft = await this.createDivision({
+      name: 'NEXA Soft', slug: 'nexa-soft',
+      shortDescription: 'Desarrollo de software y páginas web',
+      description: 'Desarrollo de software y páginas web. KASERO y Nexa Guard son productos propios del área de software.',
+      primaryColor: '#2980B9', sortOrder: 3, seoTitle: 'NexaLab | NEXA Soft',
+      seoDescription: 'Desarrollo de software y páginas web de NexaLab.',
+      bannerUrl: `${PLACEHOLDER}+Soft`, logoUrl: PLACEHOLDER,
     });
 
-    const catSoftware = await this.createCategory(tech.id, 'Desarrollo web', 'desarrollo-web', 'Aplicaciones y páginas web a medida');
-    const catSoporte = await this.createCategory(support.id, 'Soporte y mantenimiento', 'soporte-mantenimiento', 'Asistencia técnica y mantenimiento de equipos');
-    const catServidores = await this.createCategory(servers.id, 'Servidores', 'servidores', 'Integración y monitoreo de servidores y servicios');
-    const catProductos = await this.createCategory(products.id, 'Productos digitales', 'productos-digitales', 'Soluciones digitales de NexaLab');
+    const catTech = await this.createCategory(tech.id, 'Soporte y electrónica', 'soporte-electronica', 'Soporte técnico, mantenimiento y proyectos de electrónica');
+    const catRobotics = await this.createCategory(robotics.id, 'Robótica e impresión 3D', 'robotica-impresion-3d', 'Proyectos de robótica, electrónica e impresión 3D');
+    const catSoftware = await this.createCategory(soft.id, 'Software y páginas web', 'software-web', 'Desarrollo de software y páginas web');
 
     await this.createService({
-      divisionId: tech.id, categoryId: catSoftware.id,
+      divisionId: soft.id, categoryId: catSoftware.id,
       name: 'Desarrollo de aplicaciones y páginas web', slug: 'desarrollo-aplicaciones-web',
       description: 'Diseño y desarrollo de aplicaciones y sitios web según las necesidades del negocio.',
       priceType: ServicePriceType.QUOTE, durationApprox: 'Según alcance',
       features: ['Análisis de necesidades', 'Desarrollo a medida', 'Acompañamiento técnico'], featured: true,
     });
     await this.createService({
-      divisionId: support.id, categoryId: catSoporte.id,
+      divisionId: tech.id, categoryId: catTech.id,
       name: 'Soporte técnico y mantenimiento de equipos', slug: 'soporte-mantenimiento-equipos',
       description: 'Soporte técnico y mantenimiento preventivo y correctivo de computadoras y equipos.',
       priceType: ServicePriceType.QUOTE, durationApprox: 'Según alcance',
       features: ['Diagnóstico', 'Mantenimiento preventivo y correctivo', 'Asistencia técnica'], featured: true,
     });
     await this.createService({
-      divisionId: servers.id, categoryId: catServidores.id,
-      name: 'Integración y monitoreo de servidores', slug: 'integracion-monitoreo-servidores',
-      description: 'Integración y monitoreo de servidores y servicios digitales.',
+      divisionId: robotics.id, categoryId: catRobotics.id,
+      name: 'Robótica, electrónica e impresión 3D', slug: 'robotica-electronica-impresion-3d',
+      description: 'Proyectos de robótica y electrónica, además de servicios de impresión 3D.',
       priceType: ServicePriceType.QUOTE, durationApprox: 'Según alcance',
-      features: ['Integración de servicios', 'Monitoreo', 'Acompañamiento técnico'], featured: true,
+      features: ['Robótica', 'Electrónica', 'Impresión 3D'], featured: true,
     });
 
     this.logger.log('Catálogo de servicios NexaLab sembrado');
+  }
+
+  private async refreshNexaDivisions() {
+    const definitions = [
+      {
+        slug: 'nexa-tech', name: 'NEXA Tech',
+        shortDescription: 'Soporte técnico y electrónica',
+        description: 'Soporte técnico y mantenimiento de equipos, con proyectos de electrónica.',
+        seoTitle: 'NexaLab | NEXA Tech',
+        seoDescription: 'Soporte técnico, mantenimiento y electrónica de NexaLab.',
+        sortOrder: 1,
+      },
+      {
+        slug: 'nexa-robotics', name: 'NEXA Robotics',
+        shortDescription: 'Robótica, electrónica e impresión 3D',
+        description: 'Proyectos de robótica y electrónica, además de servicios de impresión 3D.',
+        seoTitle: 'NexaLab | NEXA Robotics',
+        seoDescription: 'Robótica, electrónica e impresión 3D de NexaLab.',
+        sortOrder: 2,
+      },
+      {
+        slug: 'nexa-soft', name: 'NEXA Soft',
+        shortDescription: 'Desarrollo de software y páginas web',
+        description: 'Desarrollo de software y páginas web. KASERO y Nexa Guard son productos propios del área de software.',
+        seoTitle: 'NexaLab | NEXA Soft',
+        seoDescription: 'Desarrollo de software y páginas web de NexaLab.',
+        sortOrder: 3,
+      },
+    ];
+    for (const definition of definitions) {
+      const division = await this.divisionsRepository.findOne({
+        where: { slug: definition.slug },
+      });
+      if (division) {
+        await this.divisionsRepository.save({
+          ...division,
+          ...definition,
+          primaryColor: '#2980B9',
+          isActive: true,
+        });
+      } else {
+        await this.createDivision({
+          ...definition,
+          logoUrl: PLACEHOLDER,
+          bannerUrl: `${PLACEHOLDER}+${definition.name.replace(' ', '')}`,
+          primaryColor: '#2980B9',
+          isActive: true,
+        });
+      }
+    }
+    for (const slug of [
+      'nexa-street',
+      'nexa-3d',
+      'desarrollo-software',
+      'soporte-tecnico',
+      'servidores-monitoreo',
+      'productos-digitales',
+    ]) {
+      const legacy = await this.divisionsRepository.findOne({ where: { slug } });
+      if (!legacy?.isActive) continue;
+      await this.divisionsRepository.save({ ...legacy, isActive: false });
+      await this.categoriesRepository.update(
+        { divisionId: legacy.id },
+        { isActive: false },
+      );
+      await this.productsRepository.update(
+        { divisionId: legacy.id },
+        { isActive: false, isFeatured: false },
+      );
+      await this.servicesRepository.update(
+        { divisionId: legacy.id },
+        { isActive: false, isFeatured: false },
+      );
+    }
   }
   private async createDivision(
     data: Partial<BusinessDivision> & {

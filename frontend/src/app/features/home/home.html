@@ -10,8 +10,8 @@
       <h1 class="hero__headline">{{ hero().headline }}</h1>
       <p class="hero__support">{{ hero().subheadline }}</p>
       <div class="hero__cta">
-        <a class="nx-btn nx-btn-primary" routerLink="/tienda">Conoce los servicios</a>
-        <a class="nx-btn nx-btn-ghost" href="https://wa.me/593979311347" target="_blank" rel="noopener noreferrer">Solicitar información</a>
+        <a class="nx-btn nx-btn-primary" [href]="hero().ctaHref" (click)="scrollToExplore($event)">{{ hero().ctaLabel }}</a>
+        <a class="nx-btn nx-btn-ghost" href="https://wa.me/593979311347" target="_blank" rel="noopener noreferrer">Cuéntanos tu idea</a>
       </div>
     </div>
 
@@ -90,9 +90,9 @@
   <div class="nx-container">
   <div class="explore__intro">
     <p class="explore__eyebrow">Explora NexaLab</p>
-    <h2>Una marca. Varias líneas de creación.</h2>
+    <h2>Software, soporte y tecnología aplicada.</h2>
     <p>
-      Desarrollamos aplicaciones y páginas web, y brindamos soporte técnico, mantenimiento e infraestructura para servidores.
+      Desarrollo de software y páginas web, soporte técnico, electrónica, robótica e impresión 3D. Soluciones para tus proyectos y tu negocio.
     </p>
   </div>
 
@@ -137,14 +137,14 @@
     <div class="nx-container">
       <header class="featured__head">
         <div>
-          <p class="explore__eyebrow">Soluciones</p>
-          <h2>Herramientas para tu negocio</h2>
+          <p class="explore__eyebrow">NEXA Soft · Productos propios</p>
+          <h2>Software de NexaLab</h2>
         </div>
         <a class="featured__link" routerLink="/tienda">Ver toda la tienda →</a>
       </header>
       <div class="home-products__details">
-        <article><h3>KASERO</h3><p>Ventas, inventario y gestión de negocios en una sola aplicación.</p></article>
-        <article><h3>Nexa Guard</h3><p>Monitoreo de servidores y servicios para seguir su estado.</p></article>
+        <article><span class="product-status">Producto propio</span><h3>KASERO</h3><p>Ventas, inventario y gestión de negocios.</p></article>
+        <article><span class="product-status">Producto propio</span><h3>Nexa Guard</h3><p>Monitoreo de servidores y servicios.</p></article>
       </div>
     </div>
   </section>

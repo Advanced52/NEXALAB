@@ -51,6 +51,9 @@
   </main>
 
   <footer class="public__footer">
+    <a routerLink="/" class="public__footer-brand" aria-label="NexaLab, inicio">
+      <img src="assets/brand/logo-horizontal.svg" alt="NexaLab" />
+    </a>
     <nav class="public__footer-links" aria-label="Enlaces del pie">
       @for (d of divisions(); track d.id) {
         <a [routerLink]="['/', d.slug]">{{ d.name }}</a>

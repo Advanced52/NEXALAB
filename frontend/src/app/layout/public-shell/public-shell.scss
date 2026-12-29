@@ -142,6 +142,11 @@
   color: var(--nx-muted);
 }
 
+.public__footer-brand img {
+  width: min(100%, 220px);
+  height: auto;
+}
+
 .public__footer-links a:hover {
   color: var(--nx-cyan);
 }
@@ -344,6 +349,10 @@
 
   .public__footer-links {
     justify-content: flex-start;
+  }
+
+  .public__footer-brand img {
+    width: 240px;
   }
 
   .public__copy {

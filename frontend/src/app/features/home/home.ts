@@ -31,11 +31,11 @@ export class HomePage implements OnInit {
   error = signal<string | null>(null);
   hero = signal<HomeHero>({
     brand: 'NexaLab',
-    headline: 'Tecnología que impulsa tu negocio.',
+    headline: 'Tus ideas toman forma con tecnología.',
     subheadline:
-      'Desarrollamos aplicaciones y páginas web, brindamos soporte técnico y monitoreamos servidores.',
-    ctaLabel: 'Ver catálogo',
-    ctaHref: '/tienda',
+      'Desarrollo de software y páginas web, soporte técnico, electrónica, robótica e impresión 3D. Soluciones para tus proyectos y tu negocio.',
+    ctaLabel: 'Explorar soluciones',
+    ctaHref: '#explora',
   });
   divisions = signal<Division[]>([]);
   activeSlide = signal(0);
@@ -48,7 +48,7 @@ export class HomePage implements OnInit {
     this.meta.updateTag({
       name: 'description',
       content:
-        'NexaLab desarrolla aplicaciones, páginas web y soluciones digitales. Soporte técnico, mantenimiento e integración y monitoreo de servidores.',
+        'NexaLab desarrolla software y páginas web, ofrece soporte técnico y trabaja en electrónica, robótica e impresión 3D.',
     });
 
     this.destroyRef.onDestroy(() => this.stopCarousel());
@@ -103,6 +103,11 @@ export class HomePage implements OnInit {
 
   resumeCarousel() {
     this.carouselPaused.set(false);
+  }
+
+  scrollToExplore(event: Event) {
+    event.preventDefault();
+    document.querySelector('#explora')?.scrollIntoView({ behavior: 'smooth' });
   }
 
   private startCarousel() {

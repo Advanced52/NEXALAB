@@ -19,9 +19,9 @@ export class AdminSettings implements OnInit {
 
   hero = {
     brand: 'NexaLab',
-    headline: 'Tecnología que impulsa tu negocio.',
-    subheadline: 'Desarrollamos aplicaciones y páginas web, brindamos soporte técnico y monitoreamos servidores.',
-    ctaLabel: 'Conoce los servicios',
+    headline: 'Tus ideas toman forma con tecnología.',
+    subheadline: 'Desarrollo de software y páginas web, soporte técnico, electrónica, robótica e impresión 3D. Soluciones para tus proyectos y tu negocio.',
+    ctaLabel: 'Explorar soluciones',
     ctaHref: '#divisiones',
   };
 

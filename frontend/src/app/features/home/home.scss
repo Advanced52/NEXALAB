@@ -55,9 +55,11 @@
 }
 
 .hero__brand {
-  width: min(100%, 290px);
+  width: min(100%, 270px);
   height: auto;
   margin-bottom: 1.5rem;
+  object-fit: contain;
+  object-position: left center;
 }
 
 .hero__headline {
@@ -282,6 +284,7 @@
 
 .home-products__details h3 { margin: 0 0 0.4rem; color: var(--nx-cyan); }
 .home-products__details p { margin: 0; color: var(--nx-muted); line-height: 1.5; }
+.product-status { display: inline-block; margin-bottom: 0.55rem; color: var(--nx-muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; }
 
 .home-products__details {
   display: grid;
