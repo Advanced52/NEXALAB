@@ -54,14 +54,6 @@
   animation: rise 0.75s ease both;
 }
 
-.hero__brand {
-  width: min(100%, 270px);
-  height: auto;
-  margin-bottom: 1.5rem;
-  object-fit: contain;
-  object-position: left center;
-}
-
 .hero__headline {
   margin: 0 0 0.85rem;
   font-family: var(--nx-font-display);
