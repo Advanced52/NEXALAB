@@ -18,7 +18,7 @@ export class CartPage {
   private readonly title = inject(Title);
 
   constructor() {
-    this.title.setTitle('NEXALAB | Carrito');
+    this.title.setTitle('NexaLab | Carrito');
   }
 
   updateQty(id: string, quantity: number) {

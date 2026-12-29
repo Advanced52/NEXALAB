@@ -13,7 +13,7 @@ import { Size } from './entities/size.entity';
 import { ProductType, ServicePriceType } from './enums';
 
 const PLACEHOLDER =
-  'https://placehold.co/800x600/0f172a/94a3b8?text=NEXALAB';
+  'https://placehold.co/800x600/0f172a/94a3b8?text=NexaLab';
 
 @Injectable()
 export class CatalogSeedService {
@@ -48,9 +48,24 @@ export class CatalogSeedService {
 
   private async seedSettings() {
     const existing = await this.settingsRepository.findOne({
-      where: { key: 'home.hero' },
+          where: { key: 'home.hero' },
     });
-    if (existing) return;
+    if (existing) {
+      const value = existing.value as Record<string, unknown>;
+      if (typeof value.subheadline === 'string' && /moda|ropa|prenda|vestimenta/i.test(value.subheadline)) {
+        await this.settingsRepository.save({
+          ...existing,
+          value: {
+            ...value,
+            brand: 'NexaLab',
+            headline: 'Tecnología que impulsa tu negocio.',
+            subheadline: 'Desarrollamos aplicaciones y páginas web, brindamos soporte técnico y monitoreamos servidores.',
+            ctaLabel: 'Conoce los servicios',
+          },
+        });
+      }
+      return;
+    }
 
     await this.settingsRepository.save(
       this.settingsRepository.create({
@@ -58,11 +73,11 @@ export class CatalogSeedService {
         isPublic: true,
         description: 'Contenido del hero de la página principal',
         value: {
-          brand: 'NEXALAB',
-          headline: 'Creatividad, tecnología y fabricación.',
+          brand: 'NexaLab',
+          headline: 'Tecnología que impulsa tu negocio.',
           subheadline:
-            'Moda, impresión 3D, tecnología y robótica bajo una misma marca.',
-          ctaLabel: 'Explora NEXALAB',
+            'Desarrollamos aplicaciones y páginas web, brindamos soporte técnico y monitoreamos servidores.',
+          ctaLabel: 'Conoce los servicios',
           ctaHref: '#divisiones',
         },
       }),
@@ -71,37 +86,7 @@ export class CatalogSeedService {
   }
 
   private async seedSizesAndColors() {
-    const sizes = [
-      { name: 'S', code: 'S', sortOrder: 1 },
-      { name: 'M', code: 'M', sortOrder: 2 },
-      { name: 'L', code: 'L', sortOrder: 3 },
-      { name: 'XL', code: 'XL', sortOrder: 4 },
-      { name: 'XXL', code: 'XXL', sortOrder: 5 },
-    ];
-
-    for (const size of sizes) {
-      const exists = await this.sizesRepository.findOne({
-        where: { name: size.name },
-      });
-      if (!exists) {
-        await this.sizesRepository.save(this.sizesRepository.create(size));
-      }
-    }
-
-    const colors = [
-      { name: 'Negro', hexCode: '#111111' },
-      { name: 'Blanco', hexCode: '#F5F5F5' },
-      { name: 'Gris', hexCode: '#6B7280' },
-    ];
-
-    for (const color of colors) {
-      const exists = await this.colorsRepository.findOne({
-        where: { name: color.name },
-      });
-      if (!exists) {
-        await this.colorsRepository.save(this.colorsRepository.create(color));
-      }
-    }
+    // Los tamaños y colores se reservan para usos futuros del catálogo.
   }
 
   private async seedCatalog() {
@@ -111,179 +96,68 @@ export class CatalogSeedService {
       return;
     }
 
-    const street = await this.createDivision({
-      name: 'NEXA Street',
-      slug: 'nexa-street',
-      shortDescription: 'Ropa y productos personalizados',
-      description:
-        'Línea de ropa y productos personalizados de NEXALAB. Diseño urbano con identidad propia.',
-      primaryColor: '#E11D48',
-      sortOrder: 1,
-      seoTitle: 'NEXALAB | NEXA Street',
-      seoDescription: 'Ropa y productos personalizados de NEXALAB.',
-      bannerUrl: `${PLACEHOLDER}+Street`,
-      logoUrl: PLACEHOLDER,
-    });
-
-    const threeD = await this.createDivision({
-      name: 'NEXA 3D',
-      slug: 'nexa-3d',
-      shortDescription: 'Fabricación y prototipado',
-      description:
-        'Impresión 3D, piezas, prototipos y fabricación a medida.',
-      primaryColor: '#0EA5E9',
-      sortOrder: 2,
-      seoTitle: 'NEXALAB | NEXA 3D',
-      seoDescription: 'Impresión 3D y prototipado NEXALAB.',
-      bannerUrl: `${PLACEHOLDER}+3D`,
-      logoUrl: PLACEHOLDER,
-    });
-
     const tech = await this.createDivision({
-      name: 'NEXA Tech',
-      slug: 'nexa-tech',
-      shortDescription: 'Soluciones y servicios tecnológicos',
-      description:
-        'Reparación, mantenimiento, soporte técnico y servicios informáticos.',
-      primaryColor: '#22C55E',
-      sortOrder: 3,
-      seoTitle: 'NEXALAB | NEXA Tech',
-      seoDescription: 'Servicios tecnológicos NEXALAB.',
-      bannerUrl: `${PLACEHOLDER}+Tech`,
-      logoUrl: PLACEHOLDER,
+      name: 'Desarrollo de software', slug: 'desarrollo-software',
+      shortDescription: 'Aplicaciones y páginas web a medida',
+      description: 'Diseño y desarrollo de aplicaciones y sitios web adaptados a las necesidades de cada negocio.',
+      primaryColor: '#2980B9', sortOrder: 1, seoTitle: 'NexaLab | Desarrollo de software',
+      seoDescription: 'Aplicaciones y páginas web desarrolladas por NexaLab.',
+      bannerUrl: `${PLACEHOLDER}+Software`, logoUrl: PLACEHOLDER,
+    });
+    const support = await this.createDivision({
+      name: 'Soporte técnico', slug: 'soporte-tecnico',
+      shortDescription: 'Mantenimiento de equipos y asistencia técnica',
+      description: 'Soporte técnico y mantenimiento de computadoras y equipos.',
+      primaryColor: '#2980B9', sortOrder: 2, seoTitle: 'NexaLab | Soporte técnico',
+      seoDescription: 'Soporte técnico y mantenimiento de equipos NexaLab.',
+      bannerUrl: `${PLACEHOLDER}+Soporte`, logoUrl: PLACEHOLDER,
+    });
+    const servers = await this.createDivision({
+      name: 'Servidores y monitoreo', slug: 'servidores-monitoreo',
+      shortDescription: 'Integración y monitoreo de servidores y servicios',
+      description: 'Integración, administración y monitoreo de servidores y servicios digitales.',
+      primaryColor: '#2980B9', sortOrder: 3, seoTitle: 'NexaLab | Servidores y monitoreo',
+      seoDescription: 'Integración y monitoreo de servidores y servicios NexaLab.',
+      bannerUrl: `${PLACEHOLDER}+Servidores`, logoUrl: PLACEHOLDER,
+    });
+    const products = await this.createDivision({
+      name: 'Productos digitales', slug: 'productos-digitales',
+      shortDescription: 'Herramientas digitales para negocios',
+      description: 'Productos digitales de NexaLab para la gestión de negocios y el monitoreo de servicios.',
+      primaryColor: '#2980B9', sortOrder: 4, seoTitle: 'NexaLab | Productos digitales',
+      seoDescription: 'KASERO y Nexa Guard, productos digitales de NexaLab.',
+      bannerUrl: `${PLACEHOLDER}+Productos`, logoUrl: PLACEHOLDER,
     });
 
-    const robotics = await this.createDivision({
-      name: 'NEXA Robotics',
-      slug: 'nexa-robotics',
-      shortDescription: 'Electrónica, automatización y robótica',
-      description:
-        'Proyectos de robótica, electrónica y automatización.',
-      primaryColor: '#F59E0B',
-      sortOrder: 4,
-      seoTitle: 'NEXALAB | NEXA Robotics',
-      seoDescription: 'Robótica y automatización NEXALAB.',
-      bannerUrl: `${PLACEHOLDER}+Robotics`,
-      logoUrl: PLACEHOLDER,
-    });
-
-    const catCamisetas = await this.createCategory(
-      street.id,
-      'Camisetas',
-      'camisetas',
-      'Camisetas y prendas personalizadas',
-    );
-    const catPiezas = await this.createCategory(
-      threeD.id,
-      'Piezas',
-      'piezas',
-      'Piezas y componentes impresos en 3D',
-    );
-    const catServiciosTech = await this.createCategory(
-      tech.id,
-      'Servicios tecnológicos',
-      'servicios-tecnologicos',
-      'Servicios de soporte y reparación',
-    );
-    const catProyectos = await this.createCategory(
-      robotics.id,
-      'Proyectos',
-      'proyectos',
-      'Proyectos electrónicos y de automatización',
-    );
-
-    const tee1 = await this.createProduct({
-      divisionId: street.id,
-      categoryId: catCamisetas.id,
-      name: 'YA QUE CHUCHA...',
-      slug: 'camiseta-ya-que-chucha',
-      shortDescription: 'Camiseta urbana con frase icónica NEXA Street.',
-      description: 'Camiseta de algodón con estampado frontal. Parte de la colección NEXA Street.',
-      price: '24.99',
-      compareAtPrice: '29.99',
-      sku: 'NS-YQC-001',
-      stock: 50,
-      featured: true,
-    });
-
-    await this.createProduct({
-      divisionId: street.id,
-      categoryId: catCamisetas.id,
-      name: 'DEJATE DE WEBADAS',
-      slug: 'camiseta-dejate-de-webadas',
-      shortDescription: 'Camiseta con actitud NEXA Street.',
-      description: 'Diseño directo, cómoda y lista para el día a día.',
-      price: '24.99',
-      sku: 'NS-DDW-001',
-      stock: 40,
-    });
-
-    await this.createProduct({
-      divisionId: street.id,
-      categoryId: catCamisetas.id,
-      name: 'Camiseta NEXALAB',
-      slug: 'camiseta-nexalab',
-      shortDescription: 'Camiseta oficial con branding NEXALAB.',
-      description: 'Prenda institucional con logo NEXALAB.',
-      price: '22.99',
-      sku: 'NS-NXL-001',
-      stock: 60,
-      featured: true,
-    });
-
-    await this.createProduct({
-      divisionId: threeD.id,
-      categoryId: catPiezas.id,
-      name: 'Pieza personalizada 3D',
-      slug: 'pieza-personalizada-3d',
-      shortDescription: 'Pieza fabricada bajo pedido en impresión 3D.',
-      description:
-        'Prototipo o pieza funcional según especificaciones del cliente. Materiales disponibles: PLA y más.',
-      price: '15.00',
-      sku: 'N3D-PZ-001',
-      stock: 25,
-      featured: true,
-    });
+    const catSoftware = await this.createCategory(tech.id, 'Desarrollo web', 'desarrollo-web', 'Aplicaciones y páginas web a medida');
+    const catSoporte = await this.createCategory(support.id, 'Soporte y mantenimiento', 'soporte-mantenimiento', 'Asistencia técnica y mantenimiento de equipos');
+    const catServidores = await this.createCategory(servers.id, 'Servidores', 'servidores', 'Integración y monitoreo de servidores y servicios');
+    const catProductos = await this.createCategory(products.id, 'Productos digitales', 'productos-digitales', 'Soluciones digitales de NexaLab');
 
     await this.createService({
-      divisionId: tech.id,
-      categoryId: catServiciosTech.id,
-      name: 'Diagnóstico y reparación de PC',
-      slug: 'diagnostico-reparacion-pc',
-      description:
-        'Diagnóstico completo y reparación de computadoras de escritorio y laptops.',
-      priceType: ServicePriceType.FROM,
-      price: '25.00',
-      durationApprox: '1-3 días',
-      features: [
-        'Diagnóstico inicial',
-        'Presupuesto transparente',
-        'Repuestos bajo cotización',
-      ],
-      featured: true,
+      divisionId: tech.id, categoryId: catSoftware.id,
+      name: 'Desarrollo de aplicaciones y páginas web', slug: 'desarrollo-aplicaciones-web',
+      description: 'Diseño y desarrollo de aplicaciones y sitios web según las necesidades del negocio.',
+      priceType: ServicePriceType.QUOTE, durationApprox: 'Según alcance',
+      features: ['Análisis de necesidades', 'Desarrollo a medida', 'Acompañamiento técnico'], featured: true,
     });
-
     await this.createService({
-      divisionId: robotics.id,
-      categoryId: catProyectos.id,
-      name: 'Desarrollo de proyecto electrónico',
-      slug: 'desarrollo-proyecto-electronico',
-      description:
-        'Diseño y desarrollo de proyectos electrónicos, automatización y prototipos robóticos.',
-      priceType: ServicePriceType.QUOTE,
-      durationApprox: 'Según alcance',
-      features: [
-        'Análisis de requerimientos',
-        'Prototipado',
-        'Documentación técnica',
-      ],
-      featured: true,
+      divisionId: support.id, categoryId: catSoporte.id,
+      name: 'Soporte técnico y mantenimiento de equipos', slug: 'soporte-mantenimiento-equipos',
+      description: 'Soporte técnico y mantenimiento preventivo y correctivo de computadoras y equipos.',
+      priceType: ServicePriceType.QUOTE, durationApprox: 'Según alcance',
+      features: ['Diagnóstico', 'Mantenimiento preventivo y correctivo', 'Asistencia técnica'], featured: true,
+    });
+    await this.createService({
+      divisionId: servers.id, categoryId: catServidores.id,
+      name: 'Integración y monitoreo de servidores', slug: 'integracion-monitoreo-servidores',
+      description: 'Integración y monitoreo de servidores y servicios digitales.',
+      priceType: ServicePriceType.QUOTE, durationApprox: 'Según alcance',
+      features: ['Integración de servicios', 'Monitoreo', 'Acompañamiento técnico'], featured: true,
     });
 
-    await this.seedTeeVariants(tee1.id);
-    this.logger.log('Catálogo de prueba NEXALAB sembrado');
+    this.logger.log('Catálogo de servicios NexaLab sembrado');
   }
-
   private async createDivision(
     data: Partial<BusinessDivision> & {
       name: string;
@@ -354,7 +228,7 @@ export class CatalogSeedService {
         stock: data.stock,
         isActive: true,
         isFeatured: data.featured ?? false,
-        seoTitle: `NEXALAB | ${data.name}`,
+        seoTitle: `NexaLab | ${data.name}`,
         seoDescription: data.shortDescription,
       }),
     );
@@ -398,7 +272,7 @@ export class CatalogSeedService {
         features: data.features,
         isActive: true,
         isFeatured: data.featured ?? false,
-        seoTitle: `NEXALAB | ${data.name}`,
+        seoTitle: `NexaLab | ${data.name}`,
         seoDescription: data.description.slice(0, 160),
       }),
     );

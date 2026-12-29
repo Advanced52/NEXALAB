@@ -27,6 +27,9 @@
 .shell__brand img {
   width: 100%;
   max-width: 210px;
+  max-height: 64px;
+  object-fit: contain;
+  object-position: left center;
 }
 
 .shell__brand span {

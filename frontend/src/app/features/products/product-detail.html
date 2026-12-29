@@ -8,7 +8,7 @@
 } @else {
   <section class="detail nx-container" [style.--accent]="product()!.division?.primaryColor || null">
     <nav class="nx-crumbs" aria-label="Ruta">
-      <a routerLink="/">NEXALAB</a>
+      <a routerLink="/">NexaLab</a>
       <span>/</span>
       @if (product()!.division) {
         <a [routerLink]="['/', product()!.division!.slug]">{{ product()!.division!.name }}</a>

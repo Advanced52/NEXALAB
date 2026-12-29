@@ -63,7 +63,7 @@ export class CategoryPage implements OnInit {
             services.filter((s) => s.categoryId === category.id),
           );
           this.title.setTitle(
-            `NEXALAB | ${category.division?.name || ''} · ${category.name}`,
+            `NexaLab | ${category.division?.name || ''} · ${category.name}`,
           );
           this.meta.updateTag({
             name: 'description',

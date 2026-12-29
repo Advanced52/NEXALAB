@@ -76,11 +76,11 @@ export class CatalogService {
       map((settings) => {
         const hero = settings.find((s) => s.key === 'home.hero');
         const defaults: HomeHero = {
-          brand: 'NEXALAB',
-          headline: 'Creatividad, tecnología y fabricación.',
+          brand: 'NexaLab',
+          headline: 'Tecnología que impulsa tu negocio.',
           subheadline:
-            'Moda, impresión 3D, tecnología y robótica bajo una misma marca.',
-          ctaLabel: 'Explora NEXALAB',
+            'Desarrollamos aplicaciones y páginas web, brindamos soporte técnico y monitoreamos servidores.',
+          ctaLabel: 'Conoce los servicios',
           ctaHref: '#explora',
         };
         if (hero && typeof hero.value === 'object' && hero.value) {

@@ -39,7 +39,7 @@ export class ShopPage implements OnInit {
   };
 
   ngOnInit() {
-    this.title.setTitle('NEXALAB | Tienda');
+    this.title.setTitle('NexaLab | Servicios y soluciones');
 
     this.route.queryParamMap.subscribe((params) => {
       this.filters.divisionSlug = params.get('division') || '';

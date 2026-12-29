@@ -23,7 +23,7 @@ import { ProductDetailPage } from '../products/product-detail';
     } @else if (mode() === 'service' && service()) {
       <section class="service nx-container" [style.--accent]="service()!.division?.primaryColor || null">
         <nav class="nx-crumbs" aria-label="Ruta">
-          <a routerLink="/">NEXALAB</a>
+          <a routerLink="/">NexaLab</a>
           <span>/</span>
           @if (service()!.division) {
             <a [routerLink]="['/', service()!.division!.slug]">{{ service()!.division!.name }}</a>
@@ -138,7 +138,7 @@ export class CatalogItemPage implements OnInit {
             this.service.set(result.service);
             this.mode.set('service');
             const pageTitle =
-              result.service.seoTitle || `NEXALAB | ${result.service.name}`;
+              result.service.seoTitle || `NexaLab | ${result.service.name}`;
             this.title.setTitle(pageTitle);
             this.meta.updateTag({
               name: 'description',

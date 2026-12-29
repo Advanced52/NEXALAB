@@ -222,7 +222,7 @@ export class ProductCard {
   }
 
   get initials() {
-    return (this.owner?.name || 'NEXALAB')
+    return (this.owner?.name || 'NexaLab')
       .split(/\s+/)
       .map((w) => w[0])
       .join('')

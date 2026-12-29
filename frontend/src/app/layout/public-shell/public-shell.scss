@@ -24,6 +24,8 @@
 .public__logo img {
   height: 40px;
   width: auto;
+  max-width: min(48vw, 210px);
+  object-fit: contain;
 }
 
 .public__nav {
@@ -322,6 +324,7 @@
 @media (min-width: 960px) {
   .public__logo img {
     height: 48px;
+    max-width: 240px;
   }
 
   .public__nav {

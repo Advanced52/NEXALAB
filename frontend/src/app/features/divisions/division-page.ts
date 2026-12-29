@@ -42,7 +42,7 @@ export class DivisionPage implements OnInit {
   }
 
   private applySeo(division: Division) {
-    const pageTitle = division.seoTitle || `NEXALAB | ${division.name}`;
+    const pageTitle = division.seoTitle || `NexaLab | ${division.name}`;
     const description =
       division.seoDescription ||
       division.shortDescription ||

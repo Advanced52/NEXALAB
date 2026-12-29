@@ -18,10 +18,10 @@ export class AdminSettings implements OnInit {
   loading = signal(true);
 
   hero = {
-    brand: 'NEXALAB',
-    headline: 'Creatividad, tecnología y fabricación.',
-    subheadline: 'Moda, impresión 3D, tecnología y robótica bajo una misma marca.',
-    ctaLabel: 'Explora NEXALAB',
+    brand: 'NexaLab',
+    headline: 'Tecnología que impulsa tu negocio.',
+    subheadline: 'Desarrollamos aplicaciones y páginas web, brindamos soporte técnico y monitoreamos servidores.',
+    ctaLabel: 'Conoce los servicios',
     ctaHref: '#divisiones',
   };
 

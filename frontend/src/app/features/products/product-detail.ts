@@ -131,7 +131,7 @@ export class ProductDetailPage implements OnInit {
       productId: product.id,
       variantId: variant?.id,
       divisionId: product.divisionId,
-      divisionName: division?.name || 'NEXALAB',
+      divisionName: division?.name || 'NexaLab',
       name: product.name,
       variantLabel: variant
         ? [variant.size?.name, variant.color?.name]
@@ -149,7 +149,7 @@ export class ProductDetailPage implements OnInit {
 
   private applySeo(product: Product) {
     const pageTitle =
-      product.seoTitle || `NEXALAB | ${product.name}`;
+      product.seoTitle || `NexaLab | ${product.name}`;
     const description =
       product.seoDescription || product.shortDescription || '';
     this.title.setTitle(pageTitle);

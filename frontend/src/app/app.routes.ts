@@ -74,7 +74,7 @@ export const routes: Routes = [
           import('./features/admin/placeholder/admin-placeholder').then(
             (m) => m.AdminPlaceholder,
           ),
-        data: { title: 'Clientes', subtitle: 'Base de clientes NEXALAB.' },
+        data: { title: 'Clientes', subtitle: 'Base de clientes NexaLab.' },
       },
       {
         path: 'inventory',
